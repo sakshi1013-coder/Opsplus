@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+/node_modules/
+/frontend/node_modules/
+
+# Python Virtual Environments
+venv/
+.venv/
+ENV/
+env/
+
+# Databases & Cache
+/backend/data.db
+/backend/data.db-journal
+*.db
+*.db-journal
+
+# Python compiled files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Build & Dist
+dist/
+/frontend/dist/
+.output/
+
+# Operating System artifacts
+.DS_Store
+Thumbs.db

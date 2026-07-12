@@ -1,0 +1,55 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: exception_inbox_backend
+    ports:
+      - "8000:8000"
+    environment:
+      # SQLite DB persisted to the shared 'db-data' named volume
+      DATABASE_URL: "sqlite:////data/data.db"
+      # CSV files read from the host 'data/' directory, mounted read-only
+      DATA_DIR: "/csv"
+    volumes:
+      # Named volume for the SQLite database file (persists across restarts)
+      - db-data:/data
+      # Host CSV directory mounted read-only into the container
+      - ./data:/csv:ro
+      # Live source code mount for development (changes to app/ and scripts/ are reflected immediately)
+      - ./backend/app:/app/app
+      - ./backend/scripts:/app/scripts
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/exceptions')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: exception_inbox_frontend
+    ports:
+      - "5173:5173"
+    environment:
+      # Points the Vite dev server at the backend container
+      VITE_API_BASE_URL: "http://localhost:8000"
+    volumes:
+      # Live source mount for development hot-reload (excludes node_modules)
+      - ./frontend/src:/app/src
+      - ./frontend/index.html:/app/index.html
+      - ./frontend/tailwind.config.js:/app/tailwind.config.js
+      - ./frontend/postcss.config.js:/app/postcss.config.js
+      # Prevents host node_modules from overwriting container's installed packages
+      - /app/node_modules
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  # Named volume to persist the SQLite database file between container restarts
+  db-data:
+    driver: local

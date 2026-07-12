@@ -1,0 +1,18 @@
+{
+  "name": "mini-exception-inbox-root",
+  "version": "1.0.0",
+  "description": "Root scripts to run frontend and backend tasks for the Mini Exception Inbox",
+  "scripts": {
+    "dev": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "ingest": "python3 backend/scripts/ingest.py",
+    "validate": "python3 backend/scripts/validate.py",
+    "backend": "uvicorn backend.app.main:app --reload",
+    "docker:up": "docker compose up --build",
+    "docker:down": "docker compose down",
+    "docker:logs": "docker compose logs -f"
+  },
+  "dependencies": {
+    "framer-motion": "^12.42.2"
+  }
+}
